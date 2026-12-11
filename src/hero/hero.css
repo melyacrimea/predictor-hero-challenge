@@ -1,0 +1,599 @@
+/* Hero Challenge — attract screen. All sizes are 1080×1920 artboard px; the stage is scaled as a whole. */
+
+:root {
+  --bg: #010101;
+  --lime: #7fc90f; /* title, Figma */
+  --lime-btn: #70ba01; /* button label, Figma */
+  --lime-bright: #a6ef2c;
+  --red-muted: #d4515c;
+}
+
+.hero-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.hero-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  overflow: hidden;
+  background: var(--bg);
+  transform-origin: 50% 50%;
+  font-family: 'Manrope', system-ui, sans-serif;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero-stage > * {
+  position: absolute;
+}
+
+/* fade the scene in once fonts and images are decoded */
+.hero-stage > :not(.start-btn) {
+  transition: opacity 500ms ease;
+}
+.hero-stage[data-ready='false'] > :not(.start-btn) {
+  opacity: 0;
+}
+
+/* ---------- header ---------- */
+
+.hero-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hero-title {
+  margin: 0;
+  font-weight: 800;
+  font-size: 90px;
+  line-height: 90px;
+  color: var(--lime);
+  text-shadow: 0 0 36px rgba(127, 201, 15, 0.22);
+}
+
+.hero-subtitle {
+  margin: 0;
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 34px;
+  white-space: nowrap;
+}
+
+/* ---------- drum timer ---------- */
+
+.hero-timer {
+  z-index: 3;
+}
+
+.drum-timer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 100px;
+  padding: 6px;
+  box-sizing: border-box;
+  /* graphite body with a thin, muted metallic rim */
+  background:
+    linear-gradient(180deg, #5d5d5f 0%, #2a2a2c 48%, #1a1a1b 52%, #3c3c3e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 0 0 1.5px rgba(255, 255, 255, 0.16),
+    0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.drum-timer__window {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  height: 100%;
+  border-radius: 100px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #050505 0%, #151515 50%, #050505 100%);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.9), inset 0 -3px 8px rgba(0, 0, 0, 0.9);
+}
+
+.drum {
+  position: relative;
+  width: 50px;
+  overflow: hidden;
+}
+
+.drum__strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.drum__digit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 62px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.drum-timer__sep {
+  width: 2px;
+  margin: 0 3px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.08) 30%, rgba(255, 255, 255, 0.08) 70%, transparent);
+}
+
+.drum-timer__colon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  padding-bottom: 8px;
+  font-weight: 800;
+  font-size: 52px;
+  color: #fff;
+}
+
+/* drum curvature: neighbours above/below are visible but darkened */
+.drum-timer__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.55) 17%,
+    rgba(0, 0, 0, 0) 32%,
+    rgba(0, 0, 0, 0) 68%,
+    rgba(0, 0, 0, 0.55) 83%,
+    rgba(0, 0, 0, 0.92) 100%
+  );
+}
+
+/* ---------- price chart ---------- */
+
+.price-chart {
+  left: 0;
+  top: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.price-chart__base {
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 2;
+  stroke-dasharray: 10 12;
+}
+
+.price-chart__line,
+.price-chart__glow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.price-chart__line {
+  stroke-width: 4.5;
+}
+.price-chart__glow {
+  stroke-width: 16;
+  opacity: 0.16;
+}
+.price-chart__line--up,
+.price-chart__glow--up {
+  stroke: var(--lime-bright);
+}
+.price-chart__line--down,
+.price-chart__glow--down {
+  stroke: var(--red-muted);
+}
+
+.price-chart__dot-core {
+  fill: #fff;
+}
+.price-chart__dot-ring {
+  fill: none;
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dot-pulse 1.4s ease-out infinite;
+}
+.price-chart__dot[data-side='up'] .price-chart__dot-ring {
+  stroke: var(--lime-bright);
+}
+.price-chart__dot[data-side='down'] .price-chart__dot-ring {
+  stroke: var(--red-muted);
+}
+.price-chart__dot[data-side='up'] .price-chart__dot-glow--down,
+.price-chart__dot[data-side='down'] .price-chart__dot-glow--up {
+  display: none;
+}
+.price-chart__dot[data-state='stopped'] .price-chart__dot-ring {
+  animation: none;
+}
+
+@keyframes dot-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* ---------- candle chart (variant B) ---------- */
+
+.candle-chart__wick {
+  stroke: #262626;
+}
+.candle-chart__glow {
+  opacity: 0.85;
+}
+/* chart (z 0) strictly under the mascot (z 1): own stacking contexts, no blending across */
+.hero-stage[data-variant='candles'] .candle-chart {
+  isolation: isolate;
+}
+
+/* ---------- mascot ---------- */
+
+.mascot {
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Barely-there idle drift: 2.5 px on the physical screen (compensates the stage scale), 5.6 s period.
+   Applied to the single container that holds both poses. */
+.mascot__breath {
+  position: absolute;
+  inset: 0;
+  animation: breath 5.6s ease-in-out infinite;
+}
+
+@keyframes breath {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-2.5px / var(--stage-scale, 1)));
+  }
+}
+
+.mascot__pose {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.mascot__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mascot__shade {
+  position: absolute;
+  opacity: 0.88;
+  background: linear-gradient(9.94deg, rgb(3, 1, 2) 7.96%, rgba(3, 1, 2, 0) 84.95%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.mascot__pose--hold .mascot__shade {
+  -webkit-mask-size: var(--shade-mask-hold);
+  mask-size: var(--shade-mask-hold);
+}
+.mascot__pose--like .mascot__shade {
+  -webkit-mask-size: var(--shade-mask-like);
+  mask-size: var(--shade-mask-like);
+}
+
+/* coin glint — clipped to the actual coin shape (finger occlusion included) */
+.mascot__glint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  mix-blend-mode: screen;
+}
+
+.mascot__glint-band {
+  position: absolute;
+  top: 30%;
+  left: 15%;
+  width: 22%;
+  height: 58%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 236, 170, 0) 0%,
+    rgba(255, 240, 190, 0.18) 35%,
+    rgba(255, 252, 235, 0.55) 50%,
+    rgba(255, 240, 190, 0.18) 65%,
+    rgba(255, 236, 170, 0) 100%
+  );
+  transform: translateX(-140%) rotate(22deg);
+  animation: glint 6.5s cubic-bezier(0.45, 0, 0.25, 1) 2.2s infinite;
+  opacity: 0;
+}
+
+@keyframes glint {
+  0% {
+    transform: translateX(-60%) rotate(22deg);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  15% {
+    transform: translateX(300%) rotate(22deg);
+    opacity: 1;
+  }
+  17%,
+  100% {
+    transform: translateX(300%) rotate(22deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- button ---------- */
+
+.start-btn {
+  z-index: 4;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 52px;
+  border: 8px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--lime-btn);
+  background:
+    linear-gradient(#121111, #121111) padding-box,
+    conic-gradient(
+        from 0deg,
+        #a7ec41 0deg,
+        #9ac35c 59deg,
+        #849964 73deg,
+        #717b60 77deg,
+        #535c44 85deg,
+        #5e8226 92deg,
+        #5d8226 180deg,
+        #5b7337 251deg,
+        #586641 256deg,
+        #727b60 265deg,
+        #9dcb57 270deg,
+        #b1e662 275deg,
+        #b9d097 284deg,
+        #b5d882 288deg,
+        #b0e463 300deg,
+        #a7ec41 360deg
+      )
+      border-box;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.32),
+    0 0 36px rgba(127, 201, 15, 0.12);
+  transition:
+    transform 160ms ease,
+    box-shadow 220ms ease,
+    filter 220ms ease;
+}
+
+/* Demo press — shared 4 s timeline with the decorative cursor (.start-cursor).
+   Contact at 75 % (3.00 s): press 110 ms → scale .985, release 230 ms, stroke flash fades ~700 ms.
+   Uses the independent `scale` property so real :hover/:active transforms still compose. */
+.start-btn {
+  --demo-duration: 4s;
+  animation: btn-demo-press var(--demo-duration) linear infinite;
+}
+
+@keyframes btn-demo-press {
+  0%,
+  75% {
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1);
+  }
+  77.75% {
+    scale: 0.985;
+    animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
+  }
+  83.5%,
+  100% {
+    scale: 1;
+  }
+}
+
+@property --flash-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Lime-white highlight running along the 8 px stroke only (ring mask). */
+.start-btn::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  padding: 8px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--flash-angle),
+    rgba(198, 255, 90, 0) 0deg,
+    rgba(198, 255, 90, 0.85) 38deg,
+    #ffffff 58deg,
+    rgba(198, 255, 90, 0.85) 78deg,
+    rgba(198, 255, 90, 0) 120deg,
+    rgba(198, 255, 90, 0) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 6px rgba(198, 255, 90, 0.7));
+  opacity: 0;
+  animation: btn-stroke-flash var(--demo-duration) linear infinite;
+}
+
+@keyframes btn-stroke-flash {
+  0%,
+  75% {
+    opacity: 0;
+    --flash-angle: 200deg;
+  }
+  76.5% {
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  93% {
+    opacity: 0;
+    --flash-angle: 520deg;
+  }
+  100% {
+    opacity: 0;
+    --flash-angle: 520deg;
+  }
+}
+
+.start-btn__label {
+  display: inline-block;
+  font-weight: 800;
+  font-size: 52px;
+  line-height: 52px;
+  text-transform: uppercase;
+  pointer-events: none;
+  /* Text sheen: the brand colour is painted through the glyphs (background-clip: text);
+     a narrow white-lime band sits off the text at rest and sweeps left → right once per demo press. */
+  color: var(--lime-btn);
+  background-image: linear-gradient(
+    100deg,
+    var(--lime-btn) 0%,
+    var(--lime-btn) 46%,
+    #c8ff6a 48.5%,
+    #ffffff 50%,
+    #c8ff6a 51.5%,
+    var(--lime-btn) 54%,
+    var(--lime-btn) 100%
+  );
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: btn-text-sheen var(--demo-duration) linear infinite;
+}
+
+/* Same 4 s timeline as btn-demo-press / btn-stroke-flash: starts at contact (75 % = 3.00 s), lasts 800 ms. */
+@keyframes btn-text-sheen {
+  0%,
+  75% {
+    background-position: 100% 0;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+  }
+  95%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@media (hover: hover) {
+  .start-btn:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.12);
+    box-shadow:
+      0 16px 36px rgba(0, 0, 0, 0.4),
+      0 0 56px rgba(127, 201, 15, 0.26);
+  }
+}
+
+.start-btn:active {
+  transform: translateY(1px) scale(0.985);
+  filter: brightness(0.95);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.4),
+    0 0 28px rgba(127, 201, 15, 0.2);
+}
+
+.start-btn:focus {
+  outline: none;
+}
+.start-btn:focus-visible {
+  outline: 5px solid #c6ff5a;
+  outline-offset: 8px;
+}
+
+.start-cursor {
+  z-index: 5;
+  pointer-events: none;
+  transform: rotate(var(--cursor-rotate));
+  animation: cursor-tap 4s linear infinite; /* same timeline as .start-btn demo press */
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
+}
+
+@keyframes cursor-tap {
+  0%,
+  62% {
+    transform: rotate(var(--cursor-rotate)) translate(0, 0) scale(1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  /* tip reaches the button exactly when the button starts to compress */
+  75% {
+    transform: rotate(var(--cursor-rotate)) translate(-9px, -11px) scale(0.95);
+  }
+  77.75% {
+    transform: rotate(var(--cursor-rotate)) translate(-10px, -12px) scale(0.94);
+    animation-timing-function: cubic-bezier(0.2, 0, 0.3, 1);
+  }
+  85%,
+  100% {
+    transform: rotate(var(--cursor-rotate)) translate(0, 0) scale(1);
+  }
+}
+
+/* ---------- paused (game scenario open) ---------- */
+
+.hero-stage[data-paused='true'] *,
+.hero-stage[data-paused='true'] *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- reduced motion: no ambient motion, no rolls (handled in JS), no glint ---------- */
+
+.hero-stage[data-reduced='true'] .mascot__breath,
+.hero-stage[data-reduced='true'] .start-cursor,
+.hero-stage[data-reduced='true'] .start-btn,
+.hero-stage[data-reduced='true'] .start-btn::after,
+.hero-stage[data-reduced='true'] .start-btn__label,
+.hero-stage[data-reduced='true'] .price-chart__dot-ring {
+  animation: none;
+}
+.hero-stage[data-reduced='true'] .mascot__glint {
+  display: none;
+}
+.hero-stage[data-reduced='true'] .start-btn {
+  transition: none;
+}

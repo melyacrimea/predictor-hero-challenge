@@ -1,0 +1,9 @@
+node_modules
+dist
+*.tsbuildinfo
+.vercel
+.DS_Store
+.claude/settings.local.json
+# design sources (Figma exports, original renders) stay local: the repo is public
+design
+.claude
